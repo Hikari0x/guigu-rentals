@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.db
+server/static/*.log
+
+# Node / Vue
+node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+
+# Harmony / DevEco
+harmony/.idea/
+harmony/build/
+harmony/oh_modules/
+harmony/.hvigor/
+harmony/*.p12
+harmony/*.cer
+
+# OS / IDE
+.DS_Store
+.idea/
+*.swp
+
+# 参考资料体积大且只读，默认不纳入版本控制（如需归档请显式 add -f）
+尚硅谷鸿蒙项目-硅谷租房/02_资料/UI设计稿/*.fig
