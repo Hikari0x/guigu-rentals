@@ -20,6 +20,7 @@ harmony/.idea/
 harmony/build/
 harmony/oh_modules/
 harmony/.hvigor/
+harmony/.cache/
 harmony/*.p12
 harmony/*.cer
 

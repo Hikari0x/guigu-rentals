@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "硅谷租房App主模块"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "硅谷租房"
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "硅谷租房"
     }
   ]
 }

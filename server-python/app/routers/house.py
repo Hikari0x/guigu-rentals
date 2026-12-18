@@ -258,6 +258,17 @@ def my_houses(
     records: list[dict[str, Any]] = []
     for h in rows:
         item = _card(h)
-        item.update({"status": h.status, "paymentType": h.paymentType, "createdAt": h.createdAt})
+        item.update(
+            {
+                "status": h.status,
+                "paymentType": h.paymentType,
+                "createdAt": h.createdAt,
+                "provinceCode": h.provinceCode,
+                "cityCode": h.cityCode,
+                "districtCode": h.districtCode,
+                "areaValue": float(h.areaValue),
+                "rentPrice": float(h.rentPrice),
+            }
+        )
         records.append(item)
     return ok({"records": records, "total": total})

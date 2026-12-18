@@ -52,6 +52,21 @@ def toggle_favorite(
     return ok({"houseId": payload.houseId, "favorited": True})
 
 
+@router.get("/auth/house/favorite/ids")
+def favorite_ids(
+    user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """当前用户全部收藏的房源 id（供客户端维护收藏状态缓存）。"""
+    rows = (
+        db.query(Favorite.houseId)
+        .filter(Favorite.userId == user_id)
+        .order_by(Favorite.id.desc())
+        .all()
+    )
+    return ok({"ids": [row[0] for row in rows]})
+
+
 @router.get("/auth/house/favorites")
 def favorite_list(
     page: int = Query(1, ge=1),

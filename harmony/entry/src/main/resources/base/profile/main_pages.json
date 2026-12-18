@@ -1,5 +1,13 @@
 {
   "src": [
-    "pages/Index"
+    "pages/Index",
+    "pages/HouseDetailPage",
+    "pages/BookingPage",
+    "pages/LoginPage",
+    "pages/ReservationListPage",
+    "pages/FavoritesPage",
+    "pages/BrowseHistoryPage",
+    "pages/PublishHousePage",
+    "pages/MyHousesPage"
   ]
 }
