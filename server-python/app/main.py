@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .config import settings
 from .database import Base, SessionLocal, engine
 from .routers import favorite, house, pages, region, reservation, user
 from .seed import seed_database
@@ -34,21 +35,27 @@ async def lifespan(app: FastAPI):
     engine.dispose()
 
 
+# 生产环境关闭交互式接口文档与 OpenAPI 描述，避免暴露内部接口细节。
 app = FastAPI(
     title="硅谷租房 API",
     description="依据《租房项目.apifox.json》实现并增强的鸿蒙租房 App 后端（Python + FastAPI）。",
     version="2.0.0",
     lifespan=lifespan,
+    docs_url=None if settings.IS_PRODUCTION else "/docs",
+    redoc_url=None if settings.IS_PRODUCTION else "/redoc",
+    openapi_url=None if settings.IS_PRODUCTION else "/openapi.json",
 )
 
-# 鸿蒙模拟器/真机与浏览器跨域访问。
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# 跨域：开发环境默认放行（鸿蒙模拟器/真机与本地浏览器调试）；
+# 生产环境默认不开启，需通过 ZUFANG_CORS_ORIGINS 显式配置白名单。
+if settings.CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.CORS_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 
 def _error(status_code: int, message: str) -> JSONResponse:

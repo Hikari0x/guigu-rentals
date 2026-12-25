@@ -20,6 +20,28 @@ python run.py
 - 接口文档（Swagger UI）：`http://localhost:6060/docs`
 - 健康检查：`http://localhost:6060/health` → `{"status":"ok"}`
 
+## 生产部署安全基线
+
+生产环境通过环境变量配置（模板见 `.env.example`），设置 `ZUFANG_ENV=production` 后自动生效：
+
+```bash
+ZUFANG_ENV=production \
+ZUFANG_SECRET_KEY='<强随机密钥，缺失将直接启动失败>' \
+ZUFANG_CORS_ORIGINS='https://web.your-domain.example' \
+ZUFANG_DATABASE_URL='sqlite:////data/zufang.db' \
+ZUFANG_ASSET_BASE_URL='https://api.your-domain.example/static' \
+python run.py
+```
+
+| 环境变量 | 开发默认值 | 生产行为 |
+|---|---|---|
+| `ZUFANG_ENV` | `development` | 设为 `production` 开启全部安全校验 |
+| `ZUFANG_SECRET_KEY` | 内置开发占位值 | **必填**，缺失则拒绝启动 |
+| `ZUFANG_DEMO_MODE` | `true`（验证码接口返回明文） | **强制关闭**，忽略显式配置；`/sendSMSCode` 仅返回 `{"sent": true}`，需接入真实短信服务下发验证码 |
+| `ZUFANG_CORS_ORIGINS` | `*`（允许全部） | 默认不开启跨域，需显式配置白名单（逗号分隔） |
+| `/docs`、`/redoc`、`/openapi.json` | 开启 | 自动关闭 |
+| `ZUFANG_TOKEN_TTL` / `ZUFANG_SMS_TTL` | `86400` / `300` | 同左，可按需覆盖 |
+
 ## 二、运行测试
 
 ```bash
@@ -48,7 +70,7 @@ python run.py
 | 房源 | PUT | `/auth/house/update` | 编辑房源（仅限本人发布） | 是 |
 | 房源 | DELETE | `/auth/house/delist?id=` | 下架房源（软删除，仅限本人） | 是 |
 | 房源 | GET | `/auth/house/my` | 我发布的房源（含已下架，分页） | 是 |
-| 用户 | POST | `/sendSMSCode` | 发送验证码（body: `{phone}`，演示返回明文） | 否 |
+| 用户 | POST | `/sendSMSCode` | 发送验证码（body: `{phone}`；仅演示模式返回明文，生产模式返回 `{sent:true}`） | 否 |
 | 用户 | POST | `/login` | 登录（body: `{phone, code}`）→ token | 否 |
 | 用户 | GET | `/auth/user/userInfo` | 用户信息 | 是 |
 | 用户 | PUT | `/auth/user/userInfo` | 更新昵称/头像 | 是 |

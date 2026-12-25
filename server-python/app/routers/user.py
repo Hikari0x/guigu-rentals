@@ -22,7 +22,11 @@ router = APIRouter(tags=["用户"])
 
 @router.post("/sendSMSCode")
 def send_sms_code(payload: SmsCodeRequest, db: Session = Depends(get_db)) -> dict:
-    """模拟发送验证码：生成 6 位码入库，返回验证码（演示环境便于登录）。"""
+    """发送验证码：生成 6 位码入库（带过期时间）。
+
+    仅演示模式（开发/测试环境）直接返回验证码便于走通登录；
+    生产环境（ZUFANG_ENV=production）强制关闭演示返回，接入真实短信服务后由短信下发。
+    """
     code = f"{random.randint(0, 999999):06d}"
     expires = int(time.time()) + settings.SMS_CODE_TTL_SECONDS
     record = db.get(SmsCode, payload.phone)
@@ -32,8 +36,11 @@ def send_sms_code(payload: SmsCodeRequest, db: Session = Depends(get_db)) -> dic
         record.code = code
         record.expiresAt = expires
     db.commit()
-    # 真实短信服务不会返回验证码，此处为教学演示返回，便于走通登录流程。
-    return ok(code)
+    if settings.DEMO_MODE:
+        # 教学演示环境返回验证码，便于前端自动填入并走通登录流程。
+        return ok(code)
+    # 生产环境禁止返回验证码，避免任意手机号被直接登录。
+    return ok({"sent": True})
 
 
 @router.post("/login")
